@@ -9,6 +9,9 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
+// Only the slugs listed below exist; anything else is a real 404.
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return getAllServiceSlugs().map((slug) => ({ slug }));
 }
@@ -23,6 +26,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title: `${service.title} | Quadco Consults`,
       description: service.seoDescription,
+      url: `${siteConfig.url}/services/${slug}`,
+      images: [{ url: siteConfig.ogImage, width: 1200, height: 630 }],
     },
     alternates: {
       canonical: `${siteConfig.url}/services/${slug}`,

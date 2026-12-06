@@ -9,7 +9,7 @@ export function organizationJsonLd() {
     name: COMPANY.name,
     alternateName: COMPANY.shortName,
     url: siteConfig.url,
-    logo: `${siteConfig.url}/logo.svg`,
+    logo: `${siteConfig.url}/logo.png`,
     foundingDate: String(COMPANY.founded),
     taxID: COMPANY.tin,
     description: siteConfig.description,
@@ -21,7 +21,7 @@ export function organizationJsonLd() {
     },
     contactPoint: {
       "@type": "ContactPoint",
-      telephone: COMPANY.phone.office,
+      telephone: COMPANY.phone.officeTel,
       contactType: "customer service",
       email: COMPANY.email.general,
     },
@@ -35,7 +35,7 @@ export function localBusinessJsonLd() {
     "@type": "ProfessionalService",
     name: COMPANY.name,
     url: siteConfig.url,
-    telephone: COMPANY.phone.office,
+    telephone: COMPANY.phone.officeTel,
     email: COMPANY.email.general,
     address: {
       "@type": "PostalAddress",
@@ -89,7 +89,7 @@ export function blogPostJsonLd(post: BlogMeta) {
       name: COMPANY.name,
       logo: {
         "@type": "ImageObject",
-        url: `${siteConfig.url}/logo.svg`,
+        url: `${siteConfig.url}/logo.png`,
       },
     },
     url: `${siteConfig.url}/blog/${post.slug}`,

@@ -12,6 +12,9 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
+// Only the slugs listed below exist; anything else is a real 404.
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return getBlogPostSlugs().map((slug) => ({ slug }));
 }

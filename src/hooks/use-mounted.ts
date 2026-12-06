@@ -1,20 +1,19 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useSyncExternalStore } from "react";
+
+const noopSubscribe = () => () => {};
 
 /**
  * SSR-safe mounted check.
- * Returns false during server rendering and the initial client render,
- * then true after the component has mounted.
+ * Returns false during server rendering and hydration, then true on the client.
  *
  * Use this to guard browser-only APIs and prevent hydration mismatches.
  */
 export function useMounted(): boolean {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  return mounted;
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false
+  );
 }

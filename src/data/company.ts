@@ -37,7 +37,8 @@ export const COMPANY = {
   },
   phone: {
     office: "+234 (0) 80 383 13791",
-    alt: "+234 (0) 80 383 13791",
+    /** E.164 format for tel: links and structured data */
+    officeTel: "+2348038313791",
   },
   compliance: ["CAC", "NITDA", "FIRS", "NUPRC", "COREN", "PENCOM", "BPP"],
   stats: [

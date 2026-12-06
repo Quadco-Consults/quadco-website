@@ -35,28 +35,42 @@ export function ContactForm() {
   });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [honeypot, setHoneypot] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
+
+    if (!formData.inquiryType) {
+      setError("Please select an inquiry type.");
+      return;
+    }
+
     setLoading(true);
 
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, website: honeypot }),
       });
+      const data = await res.json().catch(() => null);
 
       if (res.ok) {
         setSubmitted(true);
         setFormData({ name: "", email: "", inquiryType: "", message: "" });
         setTimeout(() => setSubmitted(false), 5000);
+      } else {
+        setError(
+          data?.message ??
+            "Something went wrong. Please try again or contact us directly."
+        );
       }
     } catch {
-      // Silently handle - form still shows success for demo
-      setSubmitted(true);
-      setFormData({ name: "", email: "", inquiryType: "", message: "" });
-      setTimeout(() => setSubmitted(false), 5000);
+      setError(
+        "Network error. Please check your connection, or email or call us directly."
+      );
     } finally {
       setLoading(false);
     }
@@ -68,14 +82,31 @@ export function ContactForm() {
         Send an Official Inquiry
       </h3>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="relative space-y-6">
+        {/* Honeypot field: hidden from people, catches bots */}
+        <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+          <label htmlFor="contact-website">Website</label>
+          <input
+            id="contact-website"
+            name="website"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={honeypot}
+            onChange={(e) => setHoneypot(e.target.value)}
+          />
+        </div>
         <div className="grid md:grid-cols-2 gap-6">
           <div className="space-y-2">
-            <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+            <Label htmlFor="contact-name" className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
               Company / Your Name
             </Label>
             <Input
+              id="contact-name"
+              name="name"
               required
+              maxLength={200}
+              autoComplete="organization"
               value={formData.name}
               onChange={(e) =>
                 setFormData({ ...formData, name: e.target.value })
@@ -85,11 +116,15 @@ export function ContactForm() {
             />
           </div>
           <div className="space-y-2">
-            <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+            <Label htmlFor="contact-email" className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
               Corporate Email
             </Label>
             <Input
+              id="contact-email"
+              name="email"
               required
+              maxLength={254}
+              autoComplete="email"
               type="email"
               value={formData.email}
               onChange={(e) =>
@@ -102,7 +137,7 @@ export function ContactForm() {
         </div>
 
         <div className="space-y-2">
-          <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+          <Label htmlFor="contact-inquiry-type" className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
             Inquiry Type
           </Label>
           <Select
@@ -112,7 +147,7 @@ export function ContactForm() {
               setFormData({ ...formData, inquiryType: value })
             }
           >
-            <SelectTrigger className="bg-background border-border">
+            <SelectTrigger id="contact-inquiry-type" className="bg-background border-border">
               <SelectValue placeholder="Select inquiry type" />
             </SelectTrigger>
             <SelectContent>
@@ -126,11 +161,15 @@ export function ContactForm() {
         </div>
 
         <div className="space-y-2">
-          <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+          <Label htmlFor="contact-message" className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
             Detailed Message
           </Label>
           <Textarea
+            id="contact-message"
+            name="message"
             required
+            minLength={10}
+            maxLength={5000}
             rows={6}
             value={formData.message}
             onChange={(e) =>
@@ -159,6 +198,12 @@ export function ContactForm() {
             </span>
           )}
         </Button>
+
+        {error && (
+          <p role="alert" className="text-center text-destructive font-semibold text-sm">
+            {error}
+          </p>
+        )}
 
         <AnimatePresence>
           {submitted && (

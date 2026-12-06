@@ -35,11 +35,12 @@ export function ContactInfo() {
               <p className="text-foreground font-bold mb-1 uppercase tracking-wider text-sm">
                 Contact Lines
               </p>
-              <p className="text-muted-foreground text-sm">
+              <a
+                href={`tel:${COMPANY.phone.officeTel}`}
+                className="text-muted-foreground text-sm transition-colors hover:text-foreground"
+              >
                 Office: {COMPANY.phone.office}
-                <br />
-                Alt: {COMPANY.phone.alt}
-              </p>
+              </a>
             </div>
           </div>
 
