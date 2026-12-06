@@ -126,6 +126,8 @@
   html {
     scroll-behavior: smooth;
     color-scheme: light;
+    /* Prevent decorative glows/marquees from causing sideways scroll on mobile */
+    overflow-x: clip;
   }
   body {
     @apply bg-background text-foreground antialiased overflow-x-hidden;
@@ -170,4 +172,19 @@
   --tw-prose-code: oklch(0.546 0.17 162.48);
   --tw-prose-pre-bg: oklch(0.96 0.005 260);
   --tw-prose-hr: oklch(0 0 0 / 10%);
+}
+
+/* Respect users who ask the OS to reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

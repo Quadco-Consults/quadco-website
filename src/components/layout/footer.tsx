@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Linkedin, Twitter, Mail, Phone, MapPin } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { Logo } from "@/components/shared/logo";
 import { COMPANY } from "@/data/company";
 import { NAVIGATION_LINKS } from "@/data/navigation";
@@ -96,7 +95,7 @@ export function Footer() {
               <li className="flex items-center gap-3">
                 <Phone className="h-4 w-4 shrink-0 text-emerald-600" />
                 <a
-                  href={`tel:${COMPANY.phone.office}`}
+                  href={`tel:${COMPANY.phone.officeTel}`}
                   className="text-sm text-muted-foreground transition-colors duration-300 hover:text-foreground"
                 >
                   {COMPANY.phone.office}

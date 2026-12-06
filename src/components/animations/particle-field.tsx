@@ -70,7 +70,8 @@ export function ParticleField({
       canvas.height = rect.height * dpr;
       canvas.style.width = `${rect.width}px`;
       canvas.style.height = `${rect.height}px`;
-      ctx.scale(dpr, dpr);
+      // setTransform (not scale) so repeated resizes don't compound the scaling
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
     resizeCanvas();
@@ -188,21 +189,57 @@ export function ParticleField({
         ctx.fill();
       }
 
-      animationFrameRef.current = requestAnimationFrame(draw);
+      if (running) {
+        animationFrameRef.current = requestAnimationFrame(draw);
+      }
     };
 
-    animationFrameRef.current = requestAnimationFrame(draw);
+    // ---- Run only when visible, and never animate for reduced-motion users ----
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    let running = false;
+    let inView = true;
+
+    const start = () => {
+      if (running || reducedMotion || !inView || document.hidden) return;
+      running = true;
+      animationFrameRef.current = requestAnimationFrame(draw);
+    };
+    const stop = () => {
+      running = false;
+      cancelAnimationFrame(animationFrameRef.current);
+    };
+
+    if (reducedMotion) {
+      draw(); // render a single static frame
+    } else {
+      start();
+    }
+
+    const intersectionObserver = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      if (inView) start();
+      else stop();
+    });
+    intersectionObserver.observe(canvas);
+
+    const handleVisibility = () => (document.hidden ? stop() : start());
+    document.addEventListener("visibilitychange", handleVisibility);
 
     // ---- Resize observer ----
     const resizeObserver = new ResizeObserver(() => {
       resizeCanvas();
+      if (reducedMotion) draw();
     });
 
     if (parent) resizeObserver.observe(parent);
 
     // ---- Cleanup ----
     return () => {
-      cancelAnimationFrame(animationFrameRef.current);
+      stop();
+      intersectionObserver.disconnect();
+      document.removeEventListener("visibilitychange", handleVisibility);
       parent?.removeEventListener("mousemove", handleMouseMove);
       parent?.removeEventListener("mouseleave", handleMouseLeave);
       resizeObserver.disconnect();

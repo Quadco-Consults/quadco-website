@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   Cpu,
   Network,
@@ -11,7 +10,6 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ServiceData } from "@/types";
-import { cn } from "@/lib/utils";
 import { FadeIn } from "@/components/animations/fade-in";
 import { StaggerChildren } from "@/components/animations/stagger-children";
 import { SectionHeading } from "@/components/shared/section-heading";

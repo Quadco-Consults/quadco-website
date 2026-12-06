@@ -11,9 +11,18 @@ import { CtaButton } from "@/components/shared/cta-button";
 export function Hero() {
   const videoRef = useRef<HTMLVideoElement>(null);
 
+  // The video column is only shown on large screens, so only load the
+  // (7.7 MB) video there; phones never download it. Users who prefer
+  // reduced motion get the first frame without autoplay.
   useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.playbackRate = 1.2;
+    const video = videoRef.current;
+    if (!video || !window.matchMedia("(min-width: 1024px)").matches) return;
+
+    video.src = "/videos/hero-quadco.mp4";
+    video.defaultPlaybackRate = 1.2; // survives the load triggered by setting src
+    video.playbackRate = 1.2;
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      video.play().catch(() => {});
     }
   }, []);
 
@@ -100,8 +109,8 @@ export function Hero() {
             <div className="relative overflow-hidden rounded-2xl border border-border emerald-glow">
               <video
                 ref={videoRef}
-                src="/videos/hero-quadco.mp4"
-                autoPlay
+                preload="metadata"
+                aria-hidden="true"
                 loop
                 muted
                 playsInline

@@ -61,7 +61,7 @@ export const projects: ProjectData[] = [
     results:
       "Improved community safety, extended productive hours for local businesses, and zero ongoing electricity costs through sustainable solar power.",
     image:
-      "https://images.unsplash.com/photo-1509391366360-fe5bb65858bb?auto=format&fit=crop&q=80&w=1200",
+      "https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?auto=format&fit=crop&q=80&w=1200",
     tags: ["Engineering", "Energy", "Sustainability"],
     serviceId: "engineering",
     seoDescription:

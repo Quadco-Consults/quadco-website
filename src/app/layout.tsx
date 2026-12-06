@@ -5,6 +5,7 @@ import { organizationJsonLd } from "@/lib/structured-data";
 import { siteConfig } from "@/config/site";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { MotionProvider } from "@/components/providers/motion-provider";
 import "./globals.css";
 
 const inter = Inter({
@@ -89,10 +90,12 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${poppins.variable} font-sans antialiased`}
       >
-        <Navbar />
-        <main className="min-h-screen">{children}</main>
-        <Footer />
-        <Toaster />
+        <MotionProvider>
+          <Navbar />
+          <main className="min-h-screen">{children}</main>
+          <Footer />
+          <Toaster />
+        </MotionProvider>
       </body>
     </html>
   );
